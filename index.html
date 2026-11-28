@@ -10,6 +10,8 @@
     <!-- Fixed Google Fonts URL for Amiri & Inter -->
     <link href="https://googleapis.com" rel="stylesheet">
     <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.png">
 
     <style>
       :root {
@@ -177,42 +179,50 @@
         selectMenu.appendChild(opt);
       }
 
-      async function loadSurah(chapterNum) {
+ async function loadSurah(chapterNum) {
         const arabicEl = document.getElementById('arabicView');
         const englishEl = document.getElementById('englishView');
         arabicEl.innerText = "جاري التحميل... (Loading)";
-        englishEl.innerText = "Loading...";
+        englishEl.innerText = "Loading English translation...";
         
         try {
-          // Loads directly from your offline-cached local JSON files
-          const res = await fetch(`./surah_${chapterNum}.json`);
-          if (!res.ok) throw new Error(`Could not load surah_${chapterNum}.json`);
-          const data = await res.json();
+          // 1. Load your local offline-cached Arabic JSON
+          const arabicRes = await fetch(`./surah_${chapterNum}.json`);
+          if (!arabicRes.ok) throw new Error(`Could not load surah_${chapterNum}.json`);
+          const data = await arabicRes.json();
 
           document.getElementById('surahTitle').innerText = `${chapterNum}. ${surahNames[chapterNum-1]}`;
 
-          // Handles standard quranjson structure (verse object or verses array)
+          // Render Arabic verses
           let arabicHTML = "";
-          let translationHTML = "";
-
           if (data.verse) {
             Object.entries(data.verse).forEach(([key, text]) => {
               const num = key.replace('verse_', '');
-              if (num === "0") return; // skip Bismillah key if separate
+              if (num === "0") return;
               arabicHTML += `${text} <span class="verse-badge">﴿${num}﴾</span> `;
-              translationHTML += `<div class="verse"><span class="verse-num">${num}.</span>${text}</div>`;
             });
           } else if (Array.isArray(data.verses)) {
             data.verses.forEach(v => {
               arabicHTML += `${v.text} <span class="verse-badge">﴿${v.id}﴾</span> `;
-              translationHTML += `<div class="verse"><span class="verse-num">${v.id}.</span>${v.translation || v.text}</div>`;
             });
           }
-
           arabicEl.innerHTML = arabicHTML;
+
+          // 2. Load English Translation (Saheeh International) & cache it via sw.js
+          const transRes = await fetch(`https://risanb.com{chapterNum}.json`);
+          if (!transRes.ok) throw new Error("Offline: open this Surah once while online to cache its English translation.");
+          const transData = await transRes.json();
+
+          let translationHTML = "";
+          transData.verses.forEach(v => {
+            translationHTML += `<div class="verse"><span class="verse-num">${v.id}.</span>${v.translation}</div>`;
+          });
           englishEl.innerHTML = translationHTML;
+
         } catch (err) {
-          arabicEl.innerText = "تعذر تحميل السورة (Error loading Surah)";
+          if (!arabicEl.innerHTML || arabicEl.innerText.includes("Loading")) {
+            arabicEl.innerText = "تعذر تحميل السورة (Error loading Surah)";
+          }
           englishEl.innerText = err.message;
         }
       }
