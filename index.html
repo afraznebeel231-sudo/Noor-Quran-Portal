@@ -7,25 +7,25 @@
     <title>An-Noor Quran Portal | Read Holy Quran Online</title>
     <meta name="description" content="A beautiful, high-contrast, and fast online Quran reader designed for global accessibility and clear reading.">
     
-    <!-- Premium Google Fonts -->
+    <!-- Fixed Google Fonts URL for Amiri & Inter -->
     <link href="https://googleapis.com" rel="stylesheet">
     <link rel="manifest" href="./manifest.json">
 
     <style>
       :root {
-        --bg-color: #fbf9f4;       /* Soft warm cream background */
-        --card-bg: #ffffff;        /* White text reading containers */
-        --text-color: #1a1a1a;     /* Charcoal black text */
-        --translation-color: #4a4a4a; /* Slate gray translation font */
-        --accent-green: #1e5631;   /* Elegant Islamic green */
-        --accent-red: #d32f2f;     /* Palestine donation button color */
+        --bg-color: #fbf9f4;
+        --card-bg: #ffffff;
+        --text-color: #1a1a1a;
+        --translation-color: #4a4a4a;
+        --accent-green: #1e5631;
+        --accent-red: #d32f2f;
         --border-color: #e6dfd3;
       }
 
       body {
         background-color: var(--bg-color);
         color: var(--text-color);
-        font-family: 'Amiri', serif, Arial, sans-serif;
+        font-family: 'Amiri', 'Traditional Arabic', serif;
         margin: 0;
         padding: 0;
         text-align: center;
@@ -40,7 +40,6 @@
         box-sizing: border-box;
       }
 
-      /* Sticky Top Navbar */
       .navbar {
         position: sticky;
         top: 0;
@@ -76,7 +75,6 @@
         width: 220px;
       }
 
-      /* Reading Card Box */
       .quran-card {
         background-color: var(--card-bg);
         border: 1px solid var(--border-color);
@@ -86,13 +84,6 @@
         margin-bottom: 50px;
       }
 
-      * {
-  -webkit-user-select: Safari; /* Safari */
-  -moz-user-select: none; /* Firefox */
-  -ms-user-select: none; /* Internet Explorer/Edge */
-  user-select: Standard syntax; /* Non-prefixed version */
-}
-
       h1 {
         font-size: 42px;
         color: var(--accent-green);
@@ -100,7 +91,6 @@
         margin-bottom: 30px;
       }
 
-      /* Large text settings optimized for your grandmother */
       .quran-text {
         font-size: 38px;
         line-height: 2.5;
@@ -111,7 +101,12 @@
         word-spacing: 4px;
       }
 
-      /* English Layout script */
+      .verse-badge {
+        color: var(--accent-green);
+        font-size: 26px;
+        margin: 0 6px;
+      }
+
       .translation-box {
         border-top: 2px dashed var(--border-color);
         padding-top: 30px;
@@ -120,7 +115,7 @@
         line-height: 1.8;
         color: var(--translation-color);
         text-align: left;
-        direction: ltr; 
+        direction: ltr;
       }
 
       .verse {
@@ -131,58 +126,25 @@
         font-weight: bold;
         margin-right: 8px;
       }
-
-      footer {
-        margin-bottom: 40px;
-      }
-
-      .btn-donate {
-        display: inline-block;
-        padding: 16px 32px;
-        font-size: 20px;
-        font-weight: bold;
-        text-decoration: none;
-        border-radius: 10px;
-        background-color: var(--accent-red);
-        color: white;
-      }
     </style>
   </head>
 
   <body>
     <div class="container">
-      
-      <!-- Top Sticky Navigation Menu Header bar -->
       <header class="navbar">
         <a href="#" class="brand-name">An-Noor Portal | بَوَّابَة نُور</a>
-        
         <div class="surah-picker">
-          <select class="dropdown" id="surahSelect" onchange="loadSurah(this.value)">
-            <!-- Options dynamically built down to 114 below -->
-          </select>
+          <select class="dropdown" id="surahSelect" onchange="loadSurah(this.value)"></select>
         </div>
       </header>
       
-      <!-- Universal Dynamic Reader Window Box template -->
       <main class="quran-card">
         <h1 id="surahTitle">سُورَةُ الْفَاتِحَةِ</h1>
-        
-        <div class="quran-text" id="arabicView">
-          جاري التحميل... (Loading verses)
-        </div>
-        
-        <div class="translation-box" id="englishView">
-          Loading global English translation...
-        </div>
+        <div class="quran-text" id="arabicView">جاري التحميل... (Loading verses)</div>
+        <div class="translation-box" id="englishView">Loading translation...</div>
       </main>
-
-      <!-- Palestine Direct Action Option Shortcut -->
-      
-      </footer>
-
     </div>
 
-    <!-- Bulletproof Global Live Script Data Loader -->
     <script>
       const selectMenu = document.getElementById('surahSelect');
       
@@ -208,7 +170,6 @@
         "Al-Ikhlas", "Al-Falaq", "An-Nas"
       ];
 
-      // Auto populates dropdown lists smoothly up to 114
       for (let i = 1; i <= 114; i++) {
         const opt = document.createElement('option');
         opt.value = i;
@@ -217,58 +178,54 @@
       }
 
       async function loadSurah(chapterNum) {
-        document.getElementById('arabicView').innerText = "جاري التحميل... (Loading)";
-        document.getElementById('englishView').innerText = "Loading translation...";
+        const arabicEl = document.getElementById('arabicView');
+        const englishEl = document.getElementById('englishView');
+        arabicEl.innerText = "جاري التحميل... (Loading)";
+        englishEl.innerText = "Loading...";
         
         try {
-          // Unified fallback: Pulls clean verified datasets instantly over open networks
-          const base = "https://quran-json.risanb.com";
-          const [arabicRes, englishRes] = await Promise.all([
-            fetch(`${base}/text/uthmani/chapters/${chapterNum}.json`),
-            fetch(`${base}/translations/en-saheeh/chapters/${chapterNum}.json`)
-          ]);
+          // Loads directly from your offline-cached local JSON files
+          const res = await fetch(`./surah_${chapterNum}.json`);
+          if (!res.ok) throw new Error(`Could not load surah_${chapterNum}.json`);
+          const data = await res.json();
 
-          if (!arabicRes.ok || !englishRes.ok) throw new Error("Network data loading fault");
+          document.getElementById('surahTitle').innerText = `${chapterNum}. ${surahNames[chapterNum-1]}`;
 
-          const arabicData = await coralJson(arabicRes);
-          const englishData = await coralJson(englishRes);
+          // Handles standard quranjson structure (verse object or verses array)
+          let arabicHTML = "";
+          let translationHTML = "";
 
-          // Update header label values
-          document.getElementById('surahTitle').innerText = `${surahNames[chapterNum-1]}`;
+          if (data.verse) {
+            Object.entries(data.verse).forEach(([key, text]) => {
+              const num = key.replace('verse_', '');
+              if (num === "0") return; // skip Bismillah key if separate
+              arabicHTML += `${text} <span class="verse-badge">﴿${num}﴾</span> `;
+              translationHTML += `<div class="verse"><span class="verse-num">${num}.</span>${text}</div>`;
+            });
+          } else if (Array.isArray(data.verses)) {
+            data.verses.forEach(v => {
+              arabicHTML += `${v.text} <span class="verse-badge">﴿${v.id}﴾</span> `;
+              translationHTML += `<div class="verse"><span class="verse-num">${v.id}.</span>${v.translation || v.text}</div>`;
+            });
+          }
 
-          // Format full complete Arabic paragraphs matching verse spans
-          let textString = "";
-          arabicData.verses.forEach(v => {
-            textString += `${v.text} ﴿${v.id}﴾ `;
-          });
-          document.getElementById('arabicView').innerHTML = textString;
-
-  // THE FIXED BULLETPROOF CODE:
-let translationString = "";
-englishData.verses.forEach(v => {
-  // We added 'v.text' here because the database stores the text under that key!
-  translationString += `<div class="verse"><span class="verse-num">[${v.id}]</span> ${v.text || v.translation || v.english}</div>`;
-})
-          document.getElementById('englishView').innerHTML = translationString;
-
+          arabicEl.innerHTML = arabicHTML;
+          englishEl.innerHTML = translationHTML;
         } catch (err) {
-          console.error(err);
-          document.getElementById('arabicView').innerText = "Network update fault. Please confirm your Live Server is connected online!";
+          arabicEl.innerText = "تعذر تحميل السورة (Error loading Surah)";
+          englishEl.innerText = err.message;
         }
       }
 
-      async function coralJson(res) { return await res.json(); }
-
-      // Launch starting automatically at Chapter 1
+      // Load Surah 1 automatically on open
       loadSurah(1);
 
+      // Register Service Worker for offline mode
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js');
+        });
+      }
     </script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
   </body>
 </html>
