@@ -1,0 +1,9 @@
+{
+  "name": "Noor Quran Portal",
+  "short_name": "Noor Quran",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b4332"
+}
